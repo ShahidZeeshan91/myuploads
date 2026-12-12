@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <title>Butt Fish Corner · Menu</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body {
+            background: #f8f0dc;
+            color: #2b1a0c;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            min-height: 100%;
+        }
+        .wrap {
+            align-items: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            min-height: 100vh;
+            padding: 8px;
+        }
+        .loader {
+            align-items: center;
+            color: #6f4717;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 32vh;
+            text-align: center;
+        }
+        .spinner {
+            animation: spin .85s linear infinite;
+            border: 3px solid rgba(138, 94, 35, .2);
+            border-radius: 50%;
+            border-top-color: #8a5e23;
+            height: 36px;
+            width: 36px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .menu-img {
+            border-radius: 8px;
+            box-shadow: 0 8px 28px rgba(40, 22, 8, .18);
+            display: none;
+            height: auto;
+            max-width: 900px;
+            width: 100%;
+        }
+        .error-box {
+            background: #fffaf0;
+            border: 1px solid #d4a64e;
+            border-radius: 12px;
+            display: none;
+            margin-top: 25vh;
+            max-width: 360px;
+            padding: 20px;
+            text-align: center;
+        }
+        .retry-btn {
+            background: #2c1a0c;
+            border: 1px solid #d4a64e;
+            border-radius: 8px;
+            color: #fae09e;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 700;
+            margin-top: 12px;
+            padding: 10px 20px;
+        }
+    </style>
+</head>
+<body>
+    <main class="wrap">
+        <div id="loader" class="loader">
+            <div class="spinner"></div>
+            <div>Loading latest menu...</div>
+        </div>
+        <img id="menuImg" class="menu-img" alt="Butt Fish Corner Menu" />
+        <div id="errorBox" class="error-box">
+            <strong>Could not load menu</strong>
+            <p style="margin-top:6px;font-size:13px;color:#6f4717;">Please check your internet connection and try again.</p>
+            <button type="button" class="retry-btn" onclick="loadMenu()">Retry</button>
+        </div>
+    </main>
+    <script>
+        var MENU_BASE_URL = "https://res.cloudinary.com/ho00vq7m/image/upload/butt-fish-menu-001.jpg";
+
+        function loadMenu() {
+            var img = document.getElementById("menuImg");
+            var loader = document.getElementById("loader");
+            var errorBox = document.getElementById("errorBox");
+
+            loader.style.display = "flex";
+            errorBox.style.display = "none";
+            img.style.display = "none";
+
+            // Unique timestamp on every scan guarantees mobile browsers bypass their 30-day cache.
+            var bust = Date.now() + "-" + Math.floor(Math.random() * 100000);
+            img.onload = function () {
+                loader.style.display = "none";
+                img.style.display = "block";
+            };
+            img.onerror = function () {
+                loader.style.display = "none";
+                errorBox.style.display = "block";
+            };
+            img.src = MENU_BASE_URL + "?t=" + bust;
+        }
+
+        // Also reload if the user switches back to this tab from cache (bfcache).
+        window.addEventListener("pageshow", function (event) {
+            if (event.persisted) {
+                loadMenu();
+            }
+        });
+
+        loadMenu();
+    </script>
+</body>
+</html>
